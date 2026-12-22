@@ -293,7 +293,7 @@ export function yearInfo(r) {
   }
   if (r.notedYear) return { kind: "rec", label: "録音", text: `${r.notedYear}年`, year: +r.notedYear, source: "曲名の表記" };
   const first = mb.first ? mb.first.slice(0, 4) : "";
-  if (first && (!r.pYear || first <= r.pYear)) return { kind: "first", label: "初出", text: `${first}年`, year: +first, source: "MusicBrainz" };
+  if (first && (!r.pYear || first <= r.pYear)) return { kind: "first", label: "登録上の初出", text: `${first}年`, year: +first, source: "MusicBrainz" };
   if (r.pYear) return { kind: "p", label: "℗", text: `${r.pYear}年`, year: +r.pYear, source: "Spotifyの原盤表記" };
   const rel = r.album.released.slice(0, 4);
   return rel ? { kind: "release", label: "この盤の発売", text: `${rel}年`, year: +rel, source: "Spotify" } : { kind: "none", label: "", text: "", year: 0, source: "" };

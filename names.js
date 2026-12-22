@@ -117,6 +117,100 @@ Witold Lutosławski|Lutosławski|ルトスワフスキ
 Mieczysław Weinberg|Weinberg|ヴァインベルク
 Toru Takemitsu|Tōru Takemitsu|Takemitsu|武満徹|武満
 Akira Ifukube|伊福部昭
+Thomas Adès|Adès
+George Antheil|Antheil
+Malcolm Arnold
+Mily Balakirev|Balakirev|バラキレフ
+Arnold Bax|Bax
+Luciano Berio|Berio|ベリオ
+Franz Berwald|Berwald
+Heinrich Ignaz Franz von Biber|Heinrich Ignaz Franz Biber|Heinrich Franz von Biber|Biber|ビーバー
+Ernest Bloch|Bloch
+Ferruccio Busoni|Busoni|ブゾーニ
+Dietrich Buxtehude|Dieterich Buxtehude|Buxtehude|ブクステフーデ
+William Byrd|Byrd|バード
+Elliott Carter
+Emmanuel Chabrier|Chabrier|シャブリエ
+Marc-Antoine Charpentier|Charpentier|シャルパンティエ
+Luigi Cherubini|Cherubini|ケルビーニ
+George Crumb|Crumb
+César Cui|Cui
+Vincent d'Indy|ダンディ
+Léo Delibes|Delibes|ドリーブ
+Josquin des Prez|Josquin|ジョスカン・デ・プレ
+Karl Ditters von Dittersdorf|Carl Ditters von Dittersdorf|Dittersdorf
+Ernst von Dohnányi|Ernő Dohnányi|ドホナーニ
+John Dowland|Dowland|ダウランド
+Guillaume Dufay|Dufay|デュファイ
+Maurice Duruflé|Duruflé|デュリュフレ
+Henri Dutilleux|Dutilleux|デュティユー
+George Enescu|Enescu|エネスク
+John Field
+Girolamo Frescobaldi|Frescobaldi|フレスコバルディ
+Carlo Gesualdo|Gesualdo|ジェズアルド
+Alberto Ginastera|Ginastera|ヒナステラ
+Alexander Glazunov|Glazunov|グラズノフ
+Reinhold Glière|Glière|グリエール
+Mikhail Glinka|Mikhail Ivanovich Glinka|Glinka|グリンカ
+Karl Goldmark|Goldmark
+Percy Grainger|Grainger|グレインジャー
+Sofia Gubaidulina|Gubaidulina|グバイドゥーリナ
+Howard Hanson
+Michael Haydn|ミヒャエル・ハイドン
+Fanny Mendelssohn|Fanny Hensel|ファニー・メンデルスゾーン
+Hans Werner Henze|Henze|ヘンツェ
+Arthur Honegger|Honegger|オネゲル
+Johann Nepomuk Hummel|Hummel|フンメル
+Engelbert Humperdinck|Humperdinck|フンパーディンク
+Jacques Ibert|Ibert|イベール
+Scott Joplin|Joplin|ジョプリン
+Dmitry Kabalevsky|Kabalevsky|カバレフスキー
+Orlande de Lassus|Orlando di Lasso|Lassus|ラッスス
+Ruggero Leoncavallo|Leoncavallo|レオンカヴァッロ
+Jean-Baptiste Lully|Lully|リュリ
+Edward MacDowell|MacDowell|マクダウェル
+Guillaume de Machaut|Machaut|マショー
+Marin Marais|Marais|マラン・マレ
+Alessandro Marcello|マルチェッロ
+Benedetto Marcello
+Bohuslav Martinů|Martinů|マルティヌー
+Pietro Mascagni|Mascagni|マスカーニ
+Darius Milhaud|Milhaud|ミヨー
+Luigi Nono|Nono|ノーノ
+Krzysztof Penderecki|Penderecki|ペンデレツキ
+Astor Piazzolla|Piazzolla|ピアソラ
+Michael Praetorius|Praetorius|プレトリウス
+Johann Joachim Quantz|Quantz|クヴァンツ
+Einojuhani Rautavaara|Rautavaara|ラウタヴァーラ
+Max Reger|Reger|レーガー
+Albert Roussel|Roussel|ルーセル
+Antonio Salieri|Salieri|サリエリ
+Alessandro Scarlatti|アレッサンドロ・スカルラッティ
+Franz Schmidt|フランツ・シュミット
+Alfred Schnittke|Schnittke|シュニトケ
+Heinrich Schütz|Schütz|シュッツ
+Fernando Sor|ソル
+Louis Spohr|Spohr|シュポーア
+Carl Stamitz|Stamitz|シュターミッツ
+Wilhelm Stenhammar|Stenhammar|ステンハンマル
+Karlheinz Stockhausen|Stockhausen|シュトックハウゼン
+Johann Strauss I|Johann Strauss Sr|ヨハン・シュトラウス1世
+Josef Strauss|ヨーゼフ・シュトラウス
+Eduard Strauss|エドゥアルト・シュトラウス
+Franz von Suppé|Suppé|スッペ
+Franz Lehár|Lehár|レハール
+Jan Pieterszoon Sweelinck|Sweelinck|スウェーリンク
+Thomas Tallis|Tallis|タリス
+Francisco Tárrega|Tárrega|タレガ
+Giuseppe Tartini|Tartini|タルティーニ
+Michael Tippett|Tippett|ティペット
+Edgard Varèse|Edgar Varèse|Varèse|ヴァレーズ
+Tomás Luis de Victoria|ビクトリア
+Kurt Weill|Weill|ワイル
+Charles-Marie Widor|Widor|ヴィドール
+Iannis Xenakis|Xenakis|クセナキス
+Eugène Ysaÿe|Eugene Ysaÿe|Ysaÿe|イザイ
+Alexander von Zemlinsky|Alexander Zemlinsky|Zemlinsky|ツェムリンスキー
 `);
 
 export const CONDUCTORS = parse(`
@@ -359,7 +453,7 @@ const JA = new Map([
   ...[SOLOISTS, ENSEMBLES, CONDUCTORS, COMPOSERS].flatMap((list) => list.flatMap(([main, ...alt]) => alt.filter(isJa).map((ja) => [ja, { en: searchName(list, main, alt) }]))),
 ]);
 // ほかの語の一部になりやすい短い語は、前後に日本語が続かないときだけ置き換える
-const SHORT = new Set(["海", "ます", "セル", "リスト", "ロト", "ラロ", "シフ", "ラベル", "ミサ"]);
+const SHORT = new Set(["海", "ます", "セル", "リスト", "ロト", "ラロ", "シフ", "ラベル", "ミサ", "ソル", "タリス", "バード", "イザイ", "ワイル", "リュリ", "ノーノ", "ダンディ", "ビクトリア", "ビーバー"]);
 const JA_CHAR = "[ぁ-のは-ゖァ-ヺー一-鿿]";
 const JA_RE = new RegExp([...JA.keys()].sort((a, b) => b.length - a.length)
   .map((k) => (SHORT.has(k) ? `(?<!${JA_CHAR})${k}(?!${JA_CHAR})` : k)).join("|"), "g");

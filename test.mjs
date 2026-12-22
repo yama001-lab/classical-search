@@ -102,6 +102,11 @@ test("レーベルの判定", () => {
   assert.ok(!matchesLabel("EMI", a("Remington")));
 });
 
+test("ロシア語表記の人名を欧文に直す", () => {
+  const c = credits({ relations: [{ type: "conductor", artist: { name: "Евгений Мравинский", "sort-name": "Mravinsky, Yevgeny", type: "Person" } }] });
+  assert.deepEqual(c.conductors, ["Yevgeny Mravinsky"]);
+});
+
 // 2026-12-22にMusicBrainzから実際に取得した応答（ISRC DEF056730110、DEF056830036）の要点
 test("MusicBrainzの応答から元アルバム・録音日・役割を読む", () => {
   const s = summarize({ id: "x", "first-release-date": "1968", releases: [

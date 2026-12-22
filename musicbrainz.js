@@ -1,7 +1,7 @@
 // MusicBrainz（公開の音楽データベース）から、録音日・指揮者・楽団・独奏者・元アルバムを補う。
 // 利用ルールは1秒に1回まで。順番待ちにし、結果は端末に保存して同じ問い合わせを繰り返さない。
 const BASE = "https://musicbrainz.org/ws/2/";
-const KEY = "mb_cache_v1";
+const KEY = "mb_cache_v2";
 const MAX = 1500;
 const DAY = 86400000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -69,12 +69,18 @@ export async function byIsrc(isrcs) {
 
 const INSTRUMENTS = { piano: "ピアノ", violin: "ヴァイオリン", viola: "ヴィオラ", cello: "チェロ", "double bass": "コントラバス", flute: "フルート", oboe: "オーボエ", clarinet: "クラリネット", bassoon: "ファゴット", horn: "ホルン", "french horn": "ホルン", trumpet: "トランペット", trombone: "トロンボーン", harp: "ハープ", harpsichord: "チェンバロ", organ: "オルガン", guitar: "ギター", timpani: "ティンパニ", "soprano vocals": "ソプラノ", "mezzo-soprano vocals": "メゾソプラノ", "alto vocals": "アルト", "contralto vocals": "アルト", "countertenor vocals": "カウンターテナー", "tenor vocals": "テノール", "baritone vocals": "バリトン", "bass-baritone vocals": "バスバリトン", "bass vocals": "バス" };
 
+// ロシア語などの表記は、並べ替え用の欧文名（Mravinsky, Yevgeny）から読める形に直す
+function readable(a) {
+  if (!a || !/[\u0370-\u1fff]/.test(a.name) || !a["sort-name"]) return a && a.name;
+  return a.type === "Person" ? a["sort-name"].replace(/^([^,]+), (.+)$/, "$2 $1") : a["sort-name"];
+}
+
 export function credits(rec) {
   const out = { conductors: [], ensembles: [], choirs: [], soloists: [], composers: [], begin: "", end: "", work: "", place: "" };
   const push = (list, v, by = (x) => x) => { if (v && !list.some((x) => by(x) === by(v))) list.push(v); };
   const dates = {};
   for (const r of rec.relations || []) {
-    const name = r.artist && r.artist.name;
+    const name = readable(r.artist);
     if (r.type === "conductor") push(out.conductors, name);
     else if (r.type === "performing orchestra") push(out.ensembles, name);
     else if ((r.type === "instrument" || r.type === "vocal" || r.type === "performer") && name) {
@@ -85,7 +91,7 @@ export function credits(rec) {
       else push(out.soloists, { name, part: attrs.map((a) => INSTRUMENTS[a] || a).join("・") }, (x) => x.name);
     } else if (r.type === "performance" && r.work) {
       out.work ||= r.work.title;
-      for (const w of r.work.relations || []) if (w.type === "composer" && w.artist) push(out.composers, w.artist.name);
+      for (const w of r.work.relations || []) if (w.type === "composer" && w.artist) push(out.composers, readable(w.artist));
     } else if (r.type === "recorded at" && r.place) out.place ||= r.place.name;
     else if (r.type !== "chorus master") continue;
     // 録音日は演奏の関係に付いた日付だけを使う（リマスターやミックスの日付は使わない）

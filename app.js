@@ -2,7 +2,7 @@ import { handleRedirect, login, logout, getToken, redirectUri } from "./auth.js"
 import { buildQuery, matchesLabel, LABELS } from "./query.js";
 import { search } from "./search.js";
 import { completeAlbum } from "./spotify.js";
-import { albumWorks, yearInfo } from "./parse.js";
+import { albumWorks, workKey, yearInfo } from "./parse.js";
 import { byIsrc, recordingCredits } from "./musicbrainz.js";
 import { composerJa, personKey, translate, COMPOSERS, CONDUCTORS, ENSEMBLES, SOLOISTS } from "./names.js";
 import { searchComposers, worksOf } from "./openopus.js";
@@ -164,11 +164,19 @@ async function work() {
     try {
       const c = await recordingCredits(r.mbId);
       if (c) r.mb = { ...r.mb, credits: c, begin: c.begin, end: c.end, place: c.place };
+      if (c && c.composers.length && !r.composer) { fillComposer(r, c.composers[0]); if (run === state.run) renderSoon(); }
     } catch { /* 取れなければSpotifyの情報だけで表示する */ }
     r.mbState = "done";
     if (run === state.run) refresh(r);
   }
   working = false;
+}
+
+// 辞書にない作曲家は、名前だけでは演奏者と区別できない。MusicBrainzで分かった時点で直す。
+function fillComposer(r, name) {
+  r.composer = name;
+  r.key = workKey(name, r.work);
+  for (const k of ["soloists", "conductors"]) r.roles[k] = r.roles[k].filter((n) => personKey(n) !== personKey(name));
 }
 
 function refresh(r) {
