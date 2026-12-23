@@ -1,6 +1,6 @@
 // アプリ本体だけをキャッシュする。API(Spotify)通信は常にネットワークへ。
-const CACHE = "classical-v4";
-const FILES = ["./", "index.html", "app.js", "auth.js", "group.js", "config.js", "query.js", "openopus.js", "style.css", "manifest.webmanifest", "icons/icon.svg"];
+const CACHE = "classical-v6";
+const FILES = ["./", "index.html", "app.js", "auth.js", "config.js", "names.js", "parse.js", "query.js", "search.js", "spotify.js", "musicbrainz.js", "openopus.js", "style.css", "manifest.webmanifest", "icons/icon.svg"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) =>
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))

@@ -4,47 +4,75 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Classical Search</title>
-  <meta name="theme-color" content="#1b1b1f">
+  <meta name="theme-color" content="#f5f7f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><h1>Classical Search</h1><button id="logout-btn" class="link" type="button">ログアウト</button></header>
+  <header><h1>Classical Search</h1><button id="logout-btn" class="text-btn" type="button" hidden>ログアウト</button></header>
   <main>
     <section id="login" hidden>
-      <p>Spotifyのクラシックを、楽章ではなく作品ごとに検索します。</p>
-      <button id="login-btn" type="button">Spotifyでログイン</button>
-      <p id="login-error" class="error"></p>
+      <h2>作品と演奏で探すSpotify</h2>
+      <p>楽章ごとではなく、作品と演奏のまとまりで検索します。</p>
+      <button id="login-btn" class="primary" type="button">Spotifyでログイン</button>
+      <p id="login-error" class="error" role="alert"></p>
       <p class="muted small">Spotify Dashboardに登録するRedirect URI: <code id="redirect"></code></p>
     </section>
+
     <section id="app" hidden>
+      <div class="seg modes" role="group" aria-label="検索のしかた">
+        <button type="button" data-mode="simple" aria-pressed="true">普通の検索</button>
+        <button type="button" data-mode="detail" aria-pressed="false">詳細検索</button>
+      </div>
       <form id="form" role="search">
-        <div class="row">
-          <label>作曲家<input id="composer" list="composer-list" placeholder="例: Beethoven" autocomplete="off"></label>
-          <label>作品名<input id="work" list="work-list" placeholder="例: Symphony No. 5" autocomplete="off"></label>
+        <div id="simple" class="main-search">
+          <input id="free" type="search" enterkeyhint="search" aria-label="検索" placeholder="曲名、作曲家、演奏者など" autocomplete="off">
+          <button type="submit" class="primary">検索</button>
         </div>
-        <label>演奏者 / 指揮者 / 楽団<input id="performer" placeholder="例: Karajan, Berliner Philharmoniker" autocomplete="off"></label>
-        <p id="oo-status" class="note" aria-live="polite"></p>
-        <datalist id="composer-list"></datalist>
-        <datalist id="work-list"></datalist>
-        <details class="filters">
-          <summary>絞り込み（レーベル・年代）</summary>
-          <div class="row">
-            <label>レーベル<select id="label"><option value="">指定なし</option></select></label>
-            <label>年代（発売年）<span class="years"><input id="yf" type="number" inputmode="numeric" min="1900" max="2100" placeholder="1950"> 〜 <input id="yt" type="number" inputmode="numeric" min="1900" max="2100" placeholder="1989"></span></label>
+        <div id="detail" hidden>
+          <div class="fields">
+            <label>作曲家<input id="composer" list="composer-list" enterkeyhint="search" placeholder="例: ブラームス" autocomplete="off"></label>
+            <label>作品名<input id="work" list="work-list" enterkeyhint="search" placeholder="例: ピアノ協奏曲第2番" autocomplete="off"></label>
+            <label>指揮者・演奏者・団体<input id="performer" list="performer-list" enterkeyhint="search" placeholder="例: アバド" autocomplete="off"></label>
+          </div>
+          <p id="oo-status" class="muted small" aria-live="polite"></p>
+          <button type="submit" class="primary">この条件で検索</button>
+          <datalist id="composer-list"></datalist>
+          <datalist id="work-list"></datalist>
+          <datalist id="performer-list"></datalist>
+        </div>
+      </form>
+      <div id="recent" class="recent" hidden></div>
+
+      <div id="controls" class="controls" hidden>
+        <div class="seg" role="group" aria-label="表示の切り替え">
+          <button type="button" data-view="works" aria-pressed="true">演奏</button>
+          <button type="button" data-view="albums" aria-pressed="false">アルバム</button>
+        </div>
+        <details id="filters">
+          <summary>並べ替え・絞り込み</summary>
+          <div class="filter-row">
+            <label class="inline">並び順<select id="sort">
+              <option value="rank">おすすめ</option>
+              <option value="old">年の古い順</option>
+              <option value="new">年の新しい順</option>
+            </select></label>
+            <label class="inline">レーベル<select id="label"><option value="">すべて</option></select></label>
+            <span class="inline years">年<input id="yf" type="number" inputmode="numeric" min="1890" max="2100" placeholder="1950" aria-label="年（から）">〜<input id="yt" type="number" inputmode="numeric" min="1890" max="2100" placeholder="1989" aria-label="年（まで）"></span>
           </div>
         </details>
-        <button type="submit">検索</button>
-      </form>
-      <div id="tabs" class="tabs" hidden>
-        <button type="button" data-view="albums" class="tab on">アルバム</button>
-        <button type="button" data-view="works" class="tab">作品ごと</button>
+        <label class="check" id="comps-row"><input id="comps" type="checkbox"><span id="comps-text">コンピレーションも表示</span></label>
       </div>
+
+      <p id="status" class="muted" role="status"></p>
       <div id="results"></div>
     </section>
   </main>
+
+  <dialog id="album" aria-labelledby="album-title"></dialog>
   <script type="module" src="app.js"></script>
 </body>
 </html>
