@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- icons/icon.svg と同じ図柄を、アイコンの安全領域に収まる大きさにしたもの -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="205"
+        android:pivotY="255"
+        android:scaleX="0.75"
+        android:scaleY="0.75"
+        android:translateX="51">
+        <path
+            android:pathData="M200,120v230M200,120c70,10 110,30 110,80"
+            android:strokeWidth="28"
+            android:strokeColor="#1db954"
+            android:strokeLineCap="round" />
+        <group
+            android:pivotX="160"
+            android:pivotY="360"
+            android:rotation="-20">
+            <path
+                android:fillColor="#1db954"
+                android:pathData="M100,360a60,44 0,1 0,120 0a60,44 0,1 0,-120 0" />
+        </group>
+    </group>
+</vector>
