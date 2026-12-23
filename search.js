@@ -7,7 +7,7 @@ import { matches } from "./query.js";
 const MAX_ALBUMS = 80;
 const MAX_ORIGINAL_LOOKUPS = 8;
 
-export async function search(q, { wide = false, onStep = () => {} } = {}) {
+export async function search(q, { wide = false, near = false, onStep = () => {} } = {}) {
   onStep("Spotifyを検索しています…");
   const [tracks, albums] = await Promise.all([
     searchPages(q.text, "track", wide ? 7 : 5),
@@ -20,6 +20,9 @@ export async function search(q, { wide = false, onStep = () => {} } = {}) {
   onStep("アルバムの中身を確認しています…");
   const full = await getAlbums([...order.keys()].slice(0, MAX_ALBUMS));
   let recs = full.flatMap((a) => pick(a, q, hits, tracks));
+  // 普通の検索では、厳密に合うものがなければSpotifyが返した曲とアルバムをそのまま出す
+  const loose = near && !recs.length;
+  if (loose) recs = full.flatMap((a) => closest(a, hits, tracks));
 
   await attachIsrcs(recs);
   recs = recs.map((r) => ({ ...r, rank: order.get(r.album.id) ?? 999 }));
@@ -35,7 +38,7 @@ export async function search(q, { wide = false, onStep = () => {} } = {}) {
     const ids = [...new Set(extraTracks.map((t) => t.album && t.album.id))].filter((id) => id && !have.has(id));
     if (ids.length) {
       const extraHits = new Set(extraTracks.map((t) => t.id));
-      const extra = (await getAlbums(ids)).flatMap((a) => pick(a, q, extraHits, extraTracks)).filter((r) => r.movements.some((m) => extraHits.has(m.id)));
+      const extra = (await getAlbums(ids)).flatMap((a) => (loose ? closest(a, extraHits, extraTracks) : pick(a, q, extraHits, extraTracks))).filter((r) => r.movements.some((m) => extraHits.has(m.id)));
       await attachIsrcs(extra);
       recs = recs.concat(extra.map((r) => ({ ...r, rank: 500 })));
       unifyKeys(recs);
@@ -46,17 +49,28 @@ export async function search(q, { wide = false, onStep = () => {} } = {}) {
   const rankByAlbum = (id) => order.get(id) ?? 999;
   for (const r of merged) r.rank = Math.min(rankByAlbum(r.album.id), ...r.alts.map((a) => rankByAlbum(a.id)));
   merged.sort((a, b) => a.rank - b.rank);
-  return { recordings: merged, albums: albumList(merged), found: order.size };
+  return { recordings: merged, albums: albumList(merged), near: loose && merged.length > 0 };
 }
 
 const isrcOf = (r) => (r.movements.find((m) => m.isrc) || {}).isrc || "";
 
-function pick(album, q, hits, tracks) {
-  // 大きな全集では、見つかった曲が最初の50曲に入っていないことがあるので足しておく
+const isHit = (r, hits) => r.movements.some((m) => hits.has(m.id));
+const pick = (album, q, hits, tracks) => albumWorks(withHits(album, tracks)).filter((r) => matches(q, r, isHit(r, hits)));
+
+// 曲が見つかっていればその作品を、アルバムだけが見つかっていれば最初の作品を代表として返す
+function closest(album, hits, tracks) {
+  const works = albumWorks(withHits(album, tracks));
+  const found = works.filter((r) => isHit(r, hits));
+  return found.length ? found : works.slice(0, 1);
+}
+
+// 大きな全集では、見つかった曲が最初の50曲に入っていないことがあるので足しておく
+function withHits(album, tracks) {
   const have = new Set(album.tracks.items.map((t) => t.id));
   const missing = tracks.filter((t) => t.album && t.album.id === album.id && !have.has(t.id));
-  const src = missing.length ? { ...album, tracks: { ...album.tracks, items: [...album.tracks.items, ...missing].sort((a, b) => a.disc_number - b.disc_number || a.track_number - b.track_number) } } : album;
-  return albumWorks(src).filter((r) => matches(q, r, r.movements.some((m) => hits.has(m.id))));
+  if (!missing.length) return album;
+  const items = [...album.tracks.items, ...missing].sort((a, b) => a.disc_number - b.disc_number || a.track_number - b.track_number);
+  return { ...album, tracks: { ...album.tracks, items } };
 }
 
 async function attachIsrcs(recs) {

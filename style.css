@@ -29,8 +29,11 @@ code { overflow-wrap:anywhere; }
 input:not([type=checkbox]), select { min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); min-width:0; font-size:16px; }
 .main-search { display:flex; gap:8px; }
 .main-search input { flex:1; }
-#fields { margin-top:4px; }
-#fields summary { cursor:pointer; color:var(--muted); font-size:.875rem; padding:10px 0; }
+.seg.modes { display:grid; grid-template-columns:1fr 1fr; max-width:320px; margin-bottom:12px; }
+#detail > .primary { margin-top:12px; }
+.recent { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+.recent p { width:100%; }
+.recent button { min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:var(--panel); text-align:left; }
 .fields { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
 .fields label { display:grid; gap:4px; font-size:.8rem; color:var(--muted); }
 .fields input { color:var(--fg); width:100%; }

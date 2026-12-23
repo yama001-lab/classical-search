@@ -23,24 +23,29 @@
     </section>
 
     <section id="app" hidden>
+      <div class="seg modes" role="group" aria-label="検索のしかた">
+        <button type="button" data-mode="simple" aria-pressed="true">普通の検索</button>
+        <button type="button" data-mode="detail" aria-pressed="false">詳細検索</button>
+      </div>
       <form id="form" role="search">
-        <div class="main-search">
-          <input id="free" type="search" enterkeyhint="search" aria-label="まとめて検索" placeholder="例: ベートーヴェン 交響曲第5番 カラヤン" autocomplete="off">
+        <div id="simple" class="main-search">
+          <input id="free" type="search" enterkeyhint="search" aria-label="検索" placeholder="曲名、作曲家、演奏者など" autocomplete="off">
           <button type="submit" class="primary">検索</button>
         </div>
-        <details id="fields">
-          <summary>項目ごとに指定</summary>
+        <div id="detail" hidden>
           <div class="fields">
-            <label>作曲家<input id="composer" list="composer-list" placeholder="例: ブラームス" autocomplete="off"></label>
-            <label>作品名<input id="work" list="work-list" placeholder="例: ピアノ協奏曲第2番" autocomplete="off"></label>
-            <label>指揮者・演奏者・団体<input id="performer" list="performer-list" placeholder="例: アバド" autocomplete="off"></label>
+            <label>作曲家<input id="composer" list="composer-list" enterkeyhint="search" placeholder="例: ブラームス" autocomplete="off"></label>
+            <label>作品名<input id="work" list="work-list" enterkeyhint="search" placeholder="例: ピアノ協奏曲第2番" autocomplete="off"></label>
+            <label>指揮者・演奏者・団体<input id="performer" list="performer-list" enterkeyhint="search" placeholder="例: アバド" autocomplete="off"></label>
           </div>
           <p id="oo-status" class="muted small" aria-live="polite"></p>
+          <button type="submit" class="primary">この条件で検索</button>
           <datalist id="composer-list"></datalist>
           <datalist id="work-list"></datalist>
           <datalist id="performer-list"></datalist>
-        </details>
+        </div>
       </form>
+      <div id="recent" class="recent" hidden></div>
 
       <div id="controls" class="controls" hidden>
         <div class="seg" role="group" aria-label="表示の切り替え">

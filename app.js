@@ -15,7 +15,7 @@ const sum = (r) => r.movements.reduce((a, m) => a + m.ms, 0);
 const KIND = { album: "", single: "シングル", box: "ボックス", compilation: "コンピレーション" };
 const PREFS = "classical_prefs";
 
-const state = { recordings: [], view: "works", run: 0, open: new Set(), hasWide: false, query: null };
+const state = { recordings: [], view: "works", mode: "simple", note: "", run: 0, open: new Set(), hasWide: false, query: null };
 
 // ---- 演奏者の表示
 
@@ -107,7 +107,7 @@ function render() {
   const list = sorted($("#comps").checked ? all : all.filter((r) => r.album.kind !== "compilation"));
   if (!list.length) {
     out.innerHTML = `<div class="empty"><p>${!state.recordings.length ? "条件に合う演奏が見つかりませんでした。" : comps ? "元アルバムは見つかりませんでした。" : "この絞り込みに合う演奏はありません。"}</p>
-      <p class="muted">${!state.recordings.length ? "語を減らすか、作品番号（Op. 67など）で試してください。" : comps ? `コンピレーションなら${comps}件あります。` : "レーベルや年の条件をゆるめてください。"}</p>
+      <p class="muted">${!state.recordings.length ? (state.mode === "detail" ? "項目を1つ減らすか、「普通の検索」で試してください。" : "語を減らすか、作品番号（Op. 67など）で試してください。") : comps ? `コンピレーションなら${comps}件あります。` : "レーベルや年の条件をゆるめてください。"}</p>
       ${comps ? '<button type="button" class="primary" data-show-comps>コンピレーションを表示</button>' : ""}</div>`;
     return;
   }
@@ -201,7 +201,7 @@ async function enrich(run) {
     const hit = isrcs(r).map((i) => map.get(i)).find(Boolean);
     if (hit) { r.mb = { ...hit }; r.mbId = hit.id; } else r.mbState = "done";
   }
-  status(ok ? "" : "MusicBrainzに接続できないため、録音年はSpotifyの表記だけで表示しています。");
+  status(ok ? state.note : state.note + "MusicBrainzに接続できないため、録音年はSpotifyの表記だけで表示しています。");
   render();
 }
 
@@ -211,19 +211,24 @@ const status = (t) => { $("#status").textContent = t; };
 const val = (id) => $("#" + id).value.trim();
 
 async function run(wide = false) {
-  const q = buildQuery({ free: val("free"), composer: val("composer"), work: val("work"), performer: val("performer") });
-  if (!q.text) { $("#free").focus(); return; }
+  // 表示中の検索方法の欄だけを使う
+  const simple = state.mode === "simple";
+  const q = buildQuery(simple ? { free: val("free") } : { composer: val("composer"), work: val("work"), performer: val("performer") });
+  if (!q.text) { $(simple ? "#free" : "#composer").focus(); return; }
+  if (simple) remember(val("free"));
+  $("#recent").hidden = true;
   const id = ++state.run;
   state.wide = wide;
   $("#controls").hidden = true;
   $("#results").innerHTML = "";
   try {
-    const res = await search(q, { wide, onStep: (t) => id === state.run && status(t) });
+    const res = await search(q, { wide, near: simple, onStep: (t) => id === state.run && status(t) });
     if (id !== state.run) return;
     state.recordings = res.recordings.map((r, i) => ({ ...r, uid: `${id}-${i}`, mbState: "wait" }));
     state.open.clear();
     $("#controls").hidden = !state.recordings.length;
-    status(state.recordings.length ? "録音年と演奏者をMusicBrainzで確認しています…" : "");
+    state.note = res.near ? "ぴったり合う演奏がなかったので、近い結果を表示しています。" : "";
+    status(state.recordings.length ? state.note + "録音年と演奏者をMusicBrainzで確認しています…" : "");
     render();
     if (state.recordings.length) enrich(id);
   } catch (e) {
@@ -291,6 +296,27 @@ function show(view) {
 
 const prefs = () => { try { return JSON.parse(localStorage.getItem(PREFS)) || {}; } catch { return {}; } };
 
+const savePrefs = (p) => { try { localStorage.setItem(PREFS, JSON.stringify({ ...prefs(), ...p })); } catch { /* 保存できなくても動作には影響しない */ } };
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  $("#simple").hidden = mode !== "simple";
+  $("#detail").hidden = mode !== "detail";
+  showRecent();
+}
+
+// ---- 最近の検索（普通の検索だけ。この端末にだけ保存する）
+
+const EXAMPLES = ["運命 カラヤン", "ブラームス 交響曲第4番", "ゴルトベルク変奏曲 グールド"];
+const remember = (text) => savePrefs({ recent: [text, ...(prefs().recent || []).filter((x) => x !== text)].slice(0, 8) });
+function showRecent() {
+  const recent = prefs().recent || [];
+  const box = $("#recent");
+  box.hidden = state.mode !== "simple" || state.recordings.length > 0;
+  box.innerHTML = `<p class="muted small">${recent.length ? "最近の検索" : "検索の例"}</p>` + (recent.length ? recent : EXAMPLES).map((t) => `<button type="button" data-recent="${esc(t)}">${esc(t)}</button>`).join("");
+}
+
 async function init() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   $("#redirect").textContent = redirectUri();
@@ -299,23 +325,23 @@ async function init() {
   $("#label").innerHTML += LABELS.map(([n]) => `<option>${esc(n)}</option>`).join("");
   options("composer-list", ja(COMPOSERS));
   options("performer-list", [...ja(CONDUCTORS), ...ja(ENSEMBLES), ...ja(SOLOISTS)]);
-  // 開閉は端末ごとに覚える。初回はPCなら開き、スマホなら閉じておく。
-  for (const id of ["fields", "filters"]) {
-    const el = $("#" + id);
-    el.open = prefs()[id] ?? matchMedia("(min-width: 700px)").matches;
-    el.addEventListener("toggle", () => localStorage.setItem(PREFS, JSON.stringify({ ...prefs(), [id]: el.open })));
-  }
+  // 絞り込みの開閉は端末ごとに覚える。初回はPCなら開き、スマホなら閉じておく。
+  $("#filters").open = prefs().filters ?? matchMedia("(min-width: 700px)").matches;
+  $("#filters").addEventListener("toggle", () => savePrefs({ filters: $("#filters").open }));
+  setMode(prefs().mode === "detail" ? "detail" : "simple");
 
   $("#form").addEventListener("submit", (e) => { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); run(); });
   $("#composer").addEventListener("input", onComposer);
   for (const id of ["sort", "label", "comps"]) $("#" + id).addEventListener("change", render);
   for (const id of ["yf", "yt"]) $("#" + id).addEventListener("input", renderSoon);
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-view],[data-album],[data-toggle],[data-close],[data-wide],[data-show-comps]");
+    const t = e.target.closest("[data-view],[data-album],[data-toggle],[data-close],[data-wide],[data-show-comps],[data-mode],[data-recent]");
     if (e.target === $("#album")) return $("#album").close();
     if (!t) return;
     const d = t.dataset;
-    if (d.view) { state.view = d.view; render(); }
+    if (d.mode) { setMode(d.mode); savePrefs({ mode: d.mode }); }
+    else if (d.recent) { $("#free").value = d.recent; run(); }
+    else if (d.view) { state.view = d.view; render(); }
     else if (d.album) openAlbum(d.album);
     else if (d.toggle) {
       state.open.has(d.toggle) ? state.open.delete(d.toggle) : state.open.add(d.toggle);
